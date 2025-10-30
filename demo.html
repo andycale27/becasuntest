@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarShare - Mua chung pin năng lượng mặt trời</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2E7D32;
+            --primary-dark: #1B5E20;
+            --primary-light: #4CAF50;
+            --accent: #8BC34A;
+            --white: #FFFFFF;
+            --gray-light: #F8F9FA;
+            --gray: #E9ECEF;
+            --gray-medium: #CED4DA;
+            --gray-dark: #6C757D;
+            --text: #2E3A47;
+            --text-light: #868E96;
+            --shadow: rgba(46, 125, 50, 0.15);
+            --success: #28a745;
+            --error: #dc3545;
+            --warning: #ffc107;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--gray-light);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 20px var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--primary-dark);
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 8px 0;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: var(--primary);
+        }
+        
+        nav a.active {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            background-color: var(--gray-light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .user-info:hover {
+            background-color: var(--gray);
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Page Container */
+        .page-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Login Page */
+        .login-container {
+            max-width: 450px;
+            margin: 80px auto;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--shadow);
+            padding: 40px;
+            border: 1px solid var(--gray);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h2 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .login-header p {
+            color: var(--text-light);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--gray-medium);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background-color: var(--white);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 25px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .terms {
+            margin-top: 20px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Alert Messages */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+        
+        .alert-error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--error);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid var(--gray);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Dashboard Styles */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        }
+        
+        .welcome-banner h2 {
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .cycle-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .cycle-info i {
+            font-size: 1.2rem;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 15px var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--gray);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px var(--shadow);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background-color: var(--primary);
+        }
+        
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--primary-dark);
+        }
+        
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        /* Statement Page */
+        .statement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .bill-summary {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 5px 15px var(--shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--gray);
+        }
+        
+        .bill-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .bill-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+        }
+        
+        .bill-item.credit {
+            color: var(--primary);
+        }
+        
+        .update-time {
+            text-align: right;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        
+        /* Dashboard Page */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 15px var(--shadow);
+            text-align: center;
+            border: 1px solid var(--gray);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border: 1px solid var(--gray);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+        
+        .last-updated {
+            text-align: right;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        
+        /* Ownership Page */
+        .ownership-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .ownership-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border: 1px solid var(--gray);
+        }
+        
+        .ownership-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .ownership-label {
+            color: var(--text-light);
+            font-size: 1rem;
+            text-align: center;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .history-table th {
+            background-color: var(--gray-light);
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .history-table tr:hover {
+            background-color: var(--gray-light);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 50px;
+            border-top: 1px solid var(--gray);
+            background-color: var(--white);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .charts-container, .ownership-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .statement-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .login-container {
+                margin: 40px auto;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-solar-panel"></i>
+                    <h1>SolarShare</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link" data-page="home">Trang chủ</a></li>
+                        <li><a href="#" class="nav-link" data-page="statement">Hóa đơn</a></li>
+                        <li><a href="#" class="nav-link" data-page="dashboard">Bảng điều khiển</a></li>
+                        <li><a href="#" class="nav-link" data-page="ownership">Sở hữu & Lịch sử</a></li>
+                        <li><a href="#" class="nav-link" id="login-link" data-page="login">Đăng nhập</a></li>
+                        <li><a href="#" class="nav-link" id="logout-link" style="display:none;">Đăng xuất</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info" id="user-info" style="display:none;">
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <span id="user-email">user@example.com</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Login Page -->
+        <div class="page-container active" id="login-page">
+            <div class="login-container">
+                <div class="login-header">
+                    <h2>Đăng nhập SolarShare</h2>
+                    <p>Truy cập tài khoản đầu tư năng lượng mặt trời của bạn</p>
+                </div>
+                <div id="login-alert"></div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" class="form-control" id="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Mật khẩu</label>
+                        <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-block" id="login-btn">
+                        <span class="spinner" style="display: none;"></span>
+                        <span id="login-text">Đăng nhập</span>
+                    </button>
+                </form>
+                <div class="terms">
+                    <p>Tài khoản mẫu: user1@gmail.com / 123456</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Home Dashboard -->
+        <div class="page-container" id="home-page">
+            <div class="welcome-banner">
+                <h2 id="welcome-user">Chào mừng đến với SolarShare</h2>
+                <p>Đầu tư thông minh - Tiết kiệm bền vững - Bảo vệ môi trường</p>
+                <div class="cycle-info">
+                    <i class="far fa-calendar-alt"></i>
+                    <span>Chu kỳ hiện tại: <span id="current-cycle">01/10/2025 - 31/10/2025</span></span>
+                </div>
+            </div>
+            
+            <div class="dashboard-cards">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Tín dụng Năng lượng Tháng này</div>
+                        <div class="card-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="solar-credit">0 credits</div>
+                    <div class="card-subtitle">Tương đương <span id="credit-value">0 VND</span> giảm giá</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Tổng Credit Đang Sở Hữu</div>
+                        <div class="card-icon">
+                            <i class="fas fa-battery-full"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="total-credits">0 credits</div>
+                    <div class="card-subtitle">Giá trị đầu tư hiện tại</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Tổng Tiết kiệm Điện</div>
+                        <div class="card-icon">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="total-savings">0 VND</div>
+                    <div class="card-subtitle">Từ khi tham gia chương trình</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">CO₂ Tránh được</div>
+                        <div class="card-icon">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                    </div>
+                    <div class="card-value" id="co2-avoided">0 kg</div>
+                    <div class="card-subtitle">Tác động môi trường tích cực</div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="#" class="btn nav-link" data-page="statement">
+                    <i class="fas fa-file-invoice-dollar"></i> Xem Hóa đơn Chi tiết
+                </a>
+                <a href="#" class="btn btn-outline nav-link" data-page="dashboard">
+                    <i class="fas fa-chart-line"></i> Bảng điều khiển Thời gian Thực
+                </a>
+            </div>
+        </div>
+
+        <!-- Statement Page -->
+        <div class="page-container" id="statement-page">
+            <div class="statement-header">
+                <h2>Hóa đơn Tháng: <span id="bill-cycle">10/2025</span></h2>
+                <a href="#" class="btn" id="download-pdf">
+                    <i class="fas fa-download"></i> Tải PDF
+                </a>
+            </div>
+            
+            <div class="bill-summary">
+                <div class="bill-item">
+                    <span>Phí Cơ bản EVN</span>
+                    <span id="evn-charge">1.200.000 VND</span>
+                </div>
+                <div class="bill-item credit">
+                    <span>Giảm giá từ Credit Năng lượng Mặt trời</span>
+                    <span id="solar-credit-bill">-0 VND</span>
+                </div>
+                <div class="bill-item">
+                    <span>Số tiền Phải thanh toán</span>
+                    <span id="amount-due">1.200.000 VND</span>
+                </div>
+                
+                <div class="update-time">
+                    Cập nhật lần cuối: <span id="bill-update-time">28/10/2025, 10:28:35 PM</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="#" class="btn nav-link" data-page="home">
+                    <i class="fas fa-arrow-left"></i> Quay lại Trang chủ
+                </a>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div class="page-container" id="dashboard-page">
+            <h2>Bảng điều khiển Năng lượng Cộng đồng</h2>
+            <p class="card-subtitle">Dữ liệu thời gian thực từ hệ thống pin năng lượng mặt trời SolarShare</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="card-title">Công suất Hiện tại</div>
+                    <div class="stat-value" id="current-power">0 kW</div>
+                    <div class="stat-label">Năng lượng đang sản xuất</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="card-title">Năng lượng Hôm nay</div>
+                    <div class="stat-value" id="today-energy">0 kWh</div>
+                    <div class="stat-label">Tổng sản xuất hôm nay</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="card-title">Năng lượng Tháng này</div>
+                    <div class="stat-value" id="month-energy">0 kWh</div>
+                    <div class="stat-label">Từ đầu tháng</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="card-title">CO₂ Tránh được</div>
+                    <div class="stat-value" id="co2-avoided-dash">0 kg</div>
+                    <div class="stat-label">Tác động môi trường</div>
+                </div>
+            </div>
+            
+            <div class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Đường cong Sản lượng Thời gian Thực</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="liveOutputChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">Tiết kiệm Điện Hàng tháng (10/2024 - 12/2025)</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="savingsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="last-updated">
+                Cập nhật lần cuối: <span id="last-updated-time">--:--:--</span>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="#" class="btn nav-link" data-page="home">
+                    <i class="fas fa-arrow-left"></i> Quay lại Trang chủ
+                </a>
+            </div>
+        </div>
+
+        <!-- Ownership Page -->
+        <div class="page-container" id="ownership-page">
+            <h2>Sở hữu & Lịch sử Đầu tư</h2>
+            <p class="card-subtitle">Tổng quan tài sản năng lượng mặt trời của bạn</p>
+            
+            <div class="ownership-grid">
+                <div class="ownership-card">
+                    <div class="card-icon">
+                        <i class="fas fa-battery-three-quarters"></i>
+                    </div>
+                    <div class="ownership-value" id="total-owned-credits">0</div>
+                    <div class="ownership-label">Tổng số Credit đang sở hữu</div>
+                    <div class="card-subtitle" style="text-align: center; margin-top: 10px;">
+                        1 Credit = 1 kWh điện sản xuất
+                    </div>
+                </div>
+                
+                <div class="ownership-card">
+                    <div class="card-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <div class="ownership-value" id="lifetime-savings">0 VND</div>
+                    <div class="ownership-label">Tổng tiền đã tiết kiệm</div>
+                    <div class="card-subtitle" style="text-align: center; margin-top: 10px;">
+                        Từ khi tham gia chương trình
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Lịch sử Đầu tư & Tiết kiệm</div>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Credit Mua thêm</th>
+                            <th>Credit Sử dụng</th>
+                            <th>Tiết kiệm (VND)</th>
+                            <th>Tổng Credit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="investment-history">
+                        <!-- Dữ liệu sẽ được thêm bằng JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="#" class="btn nav-link" data-page="home">
+                    <i class="fas fa-arrow-left"></i> Quay lại Trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 SolarShare - Mua chung pin năng lượng mặt trời. Cùng nhau, chúng tôi tạo ra năng lượng sạch cho cộng đồng.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Dữ liệu người dùng mẫu
+        const users = {
+            'user1@gmail.com': {
+                password: '123456',
+                name: 'Nguyễn Văn A',
+                credits: 150,
+                monthlyCredits: 25,
+                totalSavings: 1250000,
+                co2Avoided: 875,
+                investmentHistory: [
+                    { period: '10/2024', purchased: 50, used: 15, savings: 75000, total: 50 },
+                    { period: '11/2024', purchased: 30, used: 20, savings: 100000, total: 60 },
+                    { period: '12/2024', purchased: 40, used: 18, savings: 90000, total: 82 },
+                    { period: '01/2025', purchased: 25, used: 22, savings: 110000, total: 85 },
+                    { period: '02/2025', purchased: 35, used: 19, savings: 95000, total: 101 },
+                    { period: '03/2025', purchased: 45, used: 21, savings: 105000, total: 125 },
+                    { period: '04/2025', purchased: 30, used: 23, savings: 115000, total: 132 },
+                    { period: '05/2025', purchased: 40, used: 20, savings: 100000, total: 152 },
+                    { period: '06/2025', purchased: 35, used: 18, savings: 90000, total: 169 },
+                    { period: '07/2025', purchased: 25, used: 22, savings: 110000, total: 172 },
+                    { period: '08/2025', purchased: 30, used: 19, savings: 95000, total: 183 },
+                    { period: '09/2025', purchased: 40, used: 21, savings: 105000, total: 202 },
+                    { period: '10/2025', purchased: 0, used: 25, savings: 125000, total: 177 }
+                ]
+            },
+            'user2@gmail.com': {
+                password: '123456',
+                name: 'Trần Thị B',
+                credits: 85,
+                monthlyCredits: 15,
+                totalSavings: 675000,
+                co2Avoided: 472,
+                investmentHistory: [
+                    { period: '10/2024', purchased: 30, used: 10, savings: 50000, total: 30 },
+                    { period: '11/2024', purchased: 20, used: 12, savings: 60000, total: 38 },
+                    { period: '12/2024', purchased: 25, used: 11, savings: 55000, total: 52 },
+                    { period: '01/2025', purchased: 15, used: 13, savings: 65000, total: 54 },
+                    { period: '02/2025', purchased: 20, used: 10, savings: 50000, total: 64 },
+                    { period: '03/2025', purchased: 25, used: 12, savings: 60000, total: 77 },
+                    { period: '04/2025', purchased: 15, used: 14, savings: 70000, total: 78 },
+                    { period: '05/2025', purchased: 20, used: 11, savings: 55000, total: 87 },
+                    { period: '06/2025', purchased: 15, used: 10, savings: 50000, total: 92 },
+                    { period: '07/2025', purchased: 10, used: 13, savings: 65000, total: 89 },
+                    { period: '08/2025', purchased: 15, used: 11, savings: 55000, total: 93 },
+                    { period: '09/2025', purchased: 20, used: 12, savings: 60000, total: 101 },
+                    { period: '10/2025', purchased: 0, used: 15, savings: 75000, total: 86 }
+                ]
+            },
+            'user3@gmail.com': {
+                password: '123456',
+                name: 'Lê Văn C',
+                credits: 210,
+                monthlyCredits: 35,
+                totalSavings: 1750000,
+                co2Avoided: 1225,
+                investmentHistory: [
+                    { period: '10/2024', purchased: 70, used: 25, savings: 125000, total: 70 },
+                    { period: '11/2024', purchased: 50, used: 28, savings: 140000, total: 92 },
+                    { period: '12/2024', purchased: 60, used: 26, savings: 130000, total: 126 },
+                    { period: '01/2025', purchased: 45, used: 30, savings: 150000, total: 141 },
+                    { period: '02/2025', purchased: 55, used: 27, savings: 135000, total: 169 },
+                    { period: '03/2025', purchased: 65, used: 29, savings: 145000, total: 205 },
+                    { period: '04/2025', purchased: 50, used: 32, savings: 160000, total: 223 },
+                    { period: '05/2025', purchased: 60, used: 28, savings: 140000, total: 255 },
+                    { period: '06/2025', purchased: 55, used: 26, savings: 130000, total: 284 },
+                    { period: '07/2025', purchased: 45, used: 31, savings: 155000, total: 298 },
+                    { period: '08/2025', purchased: 50, used: 29, savings: 145000, total: 319 },
+                    { period: '09/2025', purchased: 60, used: 30, savings: 150000, total: 349 },
+                    { period: '10/2025', purchased: 0, used: 35, savings: 175000, total: 314 }
+                ]
+            }
+        };
+
+        // Biến toàn cục
+        let liveOutputChart, dailyProductionChart, savingsChart;
+        let dataUpdateInterval;
+        let currentUser = null;
+
+        // Khởi tạo biểu đồ
+        function initializeCharts() {
+            // Biểu đồ đường cong sản lượng
+            const liveOutputCtx = document.getElementById('liveOutputChart').getContext('2d');
+            liveOutputChart = new Chart(liveOutputCtx, {
+                type: 'line',
+                data: {
+                    labels: ['6:00', '7:00', '8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'],
+                    datasets: [{
+                        label: 'Công suất (kW)',
+                        data: [50, 120, 200, 280, 350, 410, 450, 480, 460, 420, 350, 250, 150],
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            title: {
+                                display: true,
+                                text: 'kW'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Biểu đồ tiết kiệm hàng tháng
+            const savingsCtx = document.getElementById('savingsChart').getContext('2d');
+            savingsChart = new Chart(savingsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['10/24', '11/24', '12/24', '01/25', '02/25', '03/25', '04/25', '05/25', '06/25', '07/25', '08/25', '09/25', '10/25'],
+                    datasets: [{
+                        label: 'Tiết kiệm (nghìn VND)',
+                        data: [75, 100, 90, 110, 95, 105, 115, 100, 90, 110, 95, 105, 125],
+                        backgroundColor: 'rgba(46, 125, 50, 0.7)',
+                        borderColor: '#2E7D32',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            title: {
+                                display: true,
+                                text: 'nghìn VND'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Hiển thị thông báo
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('login-alert');
+            alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Hiển thị/ẩn loading
+        function setLoading(loading) {
+            const spinner = document.querySelector('#login-btn .spinner');
+            const loginText = document.getElementById('login-text');
+            
+            if (loading) {
+                spinner.style.display = 'inline-block';
+                loginText.textContent = 'Đang đăng nhập...';
+                document.getElementById('login-btn').disabled = true;
+            } else {
+                spinner.style.display = 'none';
+                loginText.textContent = 'Đăng nhập';
+                document.getElementById('login-btn').disabled = false;
+            }
+        }
+
+        // Cập nhật dữ liệu thời gian thực
+        function updateRealTimeData() {
+            // Tạo dữ liệu ngẫu nhiên để mô phỏng
+            const randomVariation = (base, range) => {
+                return Math.max(0, base + (Math.random() - 0.5) * range);
+            };
+
+            // Cập nhật thời gian
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('last-updated-time').textContent = timeString;
+            
+            // Cập nhật các giá trị số
+            document.getElementById('current-power').textContent = Math.round(randomVariation(316, 50)) + ' kW';
+            document.getElementById('today-energy').textContent = Math.round(randomVariation(1250, 100)).toLocaleString() + ' kWh';
+            document.getElementById('month-energy').textContent = Math.round(randomVariation(28450, 500)).toLocaleString() + ' kWh';
+            
+            // Cập nhật biểu đồ
+            if (liveOutputChart) {
+                const newLiveData = liveOutputChart.data.datasets[0].data.map(value => {
+                    return Math.max(0, value + (Math.random() - 0.5) * 20);
+                });
+                liveOutputChart.data.datasets[0].data = newLiveData;
+                liveOutputChart.update();
+            }
+        }
+
+        // Cập nhật giao diện với dữ liệu người dùng
+        function updateUserInterface(userData) {
+            // Cập nhật thông tin chào mừng
+            document.getElementById('welcome-user').textContent = `Chào mừng ${userData.name}`;
+            
+            // Cập nhật các giá trị
+            document.getElementById('solar-credit').textContent = `${userData.monthlyCredits} credits`;
+            document.getElementById('credit-value').textContent = `${(userData.monthlyCredits * 5000).toLocaleString()} VND`;
+            document.getElementById('total-credits').textContent = `${userData.credits} credits`;
+            document.getElementById('total-savings').textContent = `${userData.totalSavings.toLocaleString()} VND`;
+            document.getElementById('co2-avoided').textContent = `${userData.co2Avoided.toLocaleString()} kg`;
+            
+            // Cập nhật hóa đơn
+            const evnCharge = 1200000;
+            const solarDiscount = userData.monthlyCredits * 5000;
+            document.getElementById('solar-credit-bill').textContent = `-${solarDiscount.toLocaleString()} VND`;
+            document.getElementById('amount-due').textContent = `${(evnCharge - solarDiscount).toLocaleString()} VND`;
+            
+            // Cập nhật trang sở hữu
+            document.getElementById('total-owned-credits').textContent = userData.credits;
+            document.getElementById('lifetime-savings').textContent = `${userData.totalSavings.toLocaleString()} VND`;
+            document.getElementById('co2-avoided-dash').textContent = `${userData.co2Avoided.toLocaleString()} kg`;
+            
+            // Cập nhật lịch sử đầu tư
+            const historyTable = document.getElementById('investment-history');
+            historyTable.innerHTML = '';
+            
+            userData.investmentHistory.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.period}</td>
+                    <td>${record.purchased > 0 ? `+${record.purchased}` : '0'}</td>
+                    <td>${record.used}</td>
+                    <td>${record.savings.toLocaleString()}</td>
+                    <td>${record.total}</td>
+                `;
+                historyTable.appendChild(row);
+            });
+        }
+
+        // Xử lý đăng nhập
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                showAlert('Vui lòng nhập đầy đủ email và mật khẩu', 'error');
+                return;
+            }
+            
+            setLoading(true);
+            
+            // Giả lập xử lý đăng nhập
+            setTimeout(() => {
+                if (users[email] && users[email].password === password) {
+                    currentUser = users[email];
+                    currentUser.email = email;
+                    
+                    // Cập nhật giao diện
+                    document.getElementById('user-email').textContent = email;
+                    document.getElementById('user-avatar').textContent = email.charAt(0).toUpperCase();
+                    document.getElementById('user-info').style.display = 'flex';
+                    document.getElementById('login-link').style.display = 'none';
+                    document.getElementById('logout-link').style.display = 'block';
+                    
+                    // Cập nhật dữ liệu người dùng lên giao diện
+                    updateUserInterface(currentUser);
+                    
+                    showPage('home');
+                    
+                    // Cập nhật navigation
+                    document.querySelectorAll('nav a').forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    document.querySelector('a[data-page="home"]').classList.add('active');
+                    
+                    showAlert('Đăng nhập thành công!', 'success');
+                } else {
+                    showAlert('Email hoặc mật khẩu không chính xác', 'error');
+                }
+                setLoading(false);
+            }, 1000);
+        });
+
+        // Xử lý đăng xuất
+        document.getElementById('logout-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            currentUser = null;
+            
+            document.getElementById('user-info').style.display = 'none';
+            document.getElementById('login-link').style.display = 'block';
+            this.style.display = 'none';
+            document.getElementById('login-form').reset();
+            
+            showPage('login');
+            
+            // Cập nhật navigation
+            document.querySelectorAll('nav a').forEach(navLink => {
+                navLink.classList.remove('active');
+            });
+            document.querySelector('a[data-page="login"]').classList.add('active');
+            
+            showAlert('Đã đăng xuất thành công', 'success');
+        });
+
+        // Xử lý tải PDF
+        document.getElementById('download-pdf').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                showAlert('Vui lòng đăng nhập để tải hóa đơn', 'error');
+                return;
+            }
+            
+            // Tạo PDF ảo (trong thực tế sẽ gọi API backend)
+            const billData = {
+                customer: currentUser.name,
+                email: currentUser.email,
+                cycle: document.getElementById('bill-cycle').textContent,
+                evnCharge: document.getElementById('evn-charge').textContent,
+                solarCredit: document.getElementById('solar-credit-bill').textContent,
+                amountDue: document.getElementById('amount-due').textContent
+            };
+            
+            // Hiển thị thông báo
+            alert('Đang tải hóa đơn PDF...\n\nTrong ứng dụng thực, file PDF sẽ được tải xuống tự động.');
+            
+            // Giả lập tải PDF
+            console.log('Tải PDF với dữ liệu:', billData);
+        });
+
+        // Điều hướng trang
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Kiểm tra đăng nhập cho các trang cần xác thực
+                const pageId = this.getAttribute('data-page');
+                if (pageId !== 'login' && !currentUser) {
+                    showAlert('Vui lòng đăng nhập để truy cập trang này', 'error');
+                    return;
+                }
+                
+                showPage(pageId);
+                
+                // Cập nhật trạng thái active cho navigation
+                document.querySelectorAll('nav a').forEach(navLink => {
+                    navLink.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Khởi tạo biểu đồ khi vào trang dashboard
+                if (pageId === 'dashboard') {
+                    setTimeout(() => {
+                        if (!liveOutputChart || !savingsChart) {
+                            initializeCharts();
+                        }
+                    }, 100);
+                }
+            });
+        });
+
+        // Hiển thị trang
+        function showPage(pageId) {
+            document.querySelectorAll('.page-container').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`${pageId}-page`).classList.add('active');
+        }
+
+        // Khởi tạo ứng dụng
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hiển thị trang đăng nhập mặc định
+            showPage('login');
+            
+            // Khởi tạo biểu đồ
+            setTimeout(initializeCharts, 500);
+            
+            // Bắt đầu cập nhật dữ liệu thời gian thực
+            dataUpdateInterval = setInterval(updateRealTimeData, 5000);
+            
+            // Cập nhật ngay lập tức
+            updateRealTimeData();
+        });
+
+        // Dọn dẹp khi trang đóng
+        window.addEventListener('beforeunload', function() {
+            if (dataUpdateInterval) {
+                clearInterval(dataUpdateInterval);
+            }
+        });
+    </script>
+</body>
+</html>
